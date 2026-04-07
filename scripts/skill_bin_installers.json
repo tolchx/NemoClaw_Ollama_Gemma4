@@ -1,0 +1,9 @@
+{
+  "bins": {
+    "agent-browser": {
+      "kind": "npm_global",
+      "package": "agent-browser",
+      "bin": "agent-browser"
+    }
+  }
+}

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw - Neural Terminal</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="cyber-theme">
+
+    <!-- Background FX -->
+    <div class="background-grid"></div>
+    <div class="ambient-glow"></div>
+
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="logo-container">
+                <i class="ph ph-cpu neon-icon-primary"></i>
+                <h1 class="logo-text">Open<span class="neon-text">Claw</span></h1>
+                <div class="version-badge">v2.4 Core</div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-group-title">CORE</div>
+                <a href="#" class="nav-item active" data-target="view-overview">
+                    <i class="ph ph-squares-four"></i> Overview
+                </a>
+                <a href="#" class="nav-item" data-target="view-console">
+                    <i class="ph ph-terminal-window"></i> Console Live
+                </a>
+
+                <div class="nav-group-title" style="margin-top:1rem;">TASKS & AGENTS</div>
+                <a href="#" class="nav-item" data-target="view-projects">
+                    <i class="ph ph-folder-notch-open"></i> Projects
+                </a>
+                <a href="#" class="nav-item" data-target="view-tasks">
+                    <i class="ph ph-kanban"></i> Task Board
+                </a>
+                <a href="#" class="nav-item" data-target="view-pipeline">
+                    <i class="ph ph-factory"></i> Content Pipeline
+                </a>
+                <a href="#" class="nav-item" data-target="view-calendar">
+                    <i class="ph ph-calendar-blank"></i> Calendar
+                </a>
+                <a href="#" class="nav-item" data-target="view-memory">
+                    <i class="ph ph-brain"></i> Memory Screen
+                </a>
+                <a href="#" class="nav-item" data-target="view-agents">
+                    <i class="ph ph-users-gear"></i> Team Structure
+                </a>
+
+                <div class="nav-group-title" style="margin-top:1rem;">SYSTEM</div>
+                <a href="#" class="nav-item" data-target="view-plugins">
+                    <i class="ph ph-plugs-connected"></i> Plugins & API
+                </a>
+                <a href="#" class="nav-item" data-target="view-config">
+                    <i class="ph ph-faders"></i> Engine Config
+                </a>
+            </nav>
+
+            <!-- Clawdbot Avatar -->
+            <div class="claw-bot-container glass-panel">
+                <div class="claw-face sleeping" id="clawFace">
+                    <div class="eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="zzz-anim" id="zzzAnim">zZz</div>
+                </div>
+                <div class="claw-info">
+                    <span class="claw-name">Clawdbot</span>
+                    <span class="claw-state" id="clawStatusText">Asleep</span>
+                </div>
+            </div>
+
+            <div class="system-status">
+                <h3 class="status-title">System Status</h3>
+
+                <div class="status-item">
+                    <span class="label">Gateway:</span>
+                    <span class="value pulse-green"><i class="ph-fill ph-circle"></i> ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Model:</span>
+                    <span class="value accent">Qwen3.5:27b</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Remote Link:</span>
+                    <span class="value">active (wg0)</span>
+                </div>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="ph ph-alien"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Tolch Exec</span>
+                    <span class="user-role">Admin Level 10</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-bar glass-panel">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="Trace IP, query logs, search commands...">
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn glass-panel" id="btn-lang"
+                        style="font-family: var(--font-mono); font-weight: bold; padding: 0 1rem;">ES</button>
+                    <button class="action-btn glass-panel"><i class="ph ph-bell-ringing"></i><span
+                            class="badge">3</span></button>
+                    <button class="action-btn glass-panel primary-glow"><i class="ph ph-rocket-launch"></i>
+                        Deploy</button>
+                </div>
+            </header>
+
+            <!-- OVERVIEW SECTION -->
+            <div id="view-overview" class="view-section active">
+
+                <!-- Stats Row -->
+                <div class="stats-grid">
+
+                    <div class="stat-card glass-panel cyber-border-top">
+                        <div class="stat-icon"><i class="ph ph-users-three"></i></div>
+                        <div class="stat-info">
+                            <h3>Active Sessions</h3>
+                            <div class="stat-value" id="active-sessions">12</div>
+                            <div class="stat-change positive"><i class="ph ph-trend-up"></i> +4 from last hour</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-panel cyber-border-top">
+                        <div class="stat-icon alert-icon"><i class="ph ph-fire"></i></div>
+                        <div class="stat-info">
+                            <h3>Tokens Processed</h3>
+                            <div class="stat-value"><span id="total-tokens">1.24</span><span class="unit">M</span></div>
+                            <div class="stat-change"><i class="ph ph-flame"></i> Est. Cost: $0.15 (Local)</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-panel cyber-border-top">
+                        <div class="stat-icon"><i class="ph ph-lightning"></i></div>
+                        <div class="stat-info">
+                            <h3>Inference Speed</h3>
+                            <div class="stat-value"><span id="tokens-sec">45</span> <span class="unit">t/s</span></div>
+                            <div class="stat-change positive"><i class="ph ph-check-circle"></i> Optimal performance
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Dashboard Body -->
+                <div class="dashboard-body">
+
+                    <!-- Main Chart -->
+                    <div class="chart-container glass-panel cyber-border">
+                        <div class="panel-header">
+                            <h2><i class="ph ph-activity"></i> Live Network & Inference Load</h2>
+                            <div class="panel-actions">
+                                <button class="mini-btn active">Live</button>
+                                <button class="mini-btn">1h</button>
+                                <button class="mini-btn">24h</button>
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="mainLoadChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="side-panels">
+
+                        <!-- Plugins Status -->
+                        <div class="plugin-panel glass-panel cyber-border">
+                            <div class="panel-header">
+                                <h2><i class="ph ph-puzzle-piece"></i> Active Plugins</h2>
+                            </div>
+                            <ul class="plugin-list">
+                                <li class="plugin-item">
+                                    <i class="ph ph-telegram-logo" style="color:#0088cc;"></i>
+                                    <div class="plugin-details">
+                                        <span class="plugin-name">Telegram Bot</span>
+                                        <span class="plugin-status text-green">Listening</span>
+                                    </div>
+                                    <div class="plugin-ping">12ms</div>
+                                </li>
+                                <li class="plugin-item">
+                                    <i class="ph ph-discord-logo" style="color:#5865F2;"></i>
+                                    <div class="plugin-details">
+                                        <span class="plugin-name">Discord Bridge</span>
+                                        <span class="plugin-status text-green">Connected</span>
+                                    </div>
+                                    <div class="plugin-ping">24ms</div>
+                                </li>
+                                <li class="plugin-item">
+                                    <i class="ph ph-database" style="color:#f39c12;"></i>
+                                    <div class="plugin-details">
+                                        <span class="plugin-name">Vector DB</span>
+                                        <span class="plugin-status text-yellow">Syncing...</span>
+                                    </div>
+                                    <div class="plugin-ping">--</div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Recent Logs -->
+                        <div class="logs-panel glass-panel cyber-border">
+                            <div class="panel-header">
+                                <h2><i class="ph ph-terminal"></i> Recent Operations</h2>
+                            </div>
+                            <div class="terminal-logs" id="terminal-logs">
+                                <!-- Logs will be injected here via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div> <!-- END OVERVIEW SECTION -->
+
+            <!-- CONSOLE LIVE SECTION -->
+            <div id="view-console" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-terminal-window neon-icon-primary"></i> Console Live</h2>
+                    <div
+                        style="flex: 1; margin-top: 1.5rem; background: rgba(0,0,0,0.5); border-radius: 8px; border: 1px solid var(--panel-border); padding: 1rem; font-family: var(--font-mono); color: var(--neon-cyan); position: relative;">
+                        <div
+                            style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+                            [Terminal connection restricted in current mode]
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-tasks" class="view-section">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="neon-title"><i class="ph ph-kanban"></i> Task Board</h2>
+                        <p class="subtitle">Real-time synchronized tasks across all agents.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="action-btn active">Board View</button>
+                        <button class="action-btn primary-glow"><i class="ph ph-plus"></i> New Task</button>
+                    </div>
+                </div>
+
+                <div class="kanban-container">
+                    <div class="kanban-column" id="col-todo">
+                        <div class="column-header">TO-DO <span class="count">0</span></div>
+                        <div class="card-stack"></div>
+                    </div>
+                    <div class="kanban-column" id="col-working">
+                        <div class="column-header">IN-PROGRESS <span class="count">0</span></div>
+                        <div class="card-stack"></div>
+                    </div>
+                    <div class="kanban-column" id="col-done">
+                        <div class="column-header">DONE <span class="count">0</span></div>
+                        <div class="card-stack"></div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="view-pipeline" class="view-section">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="neon-title"><i class="ph ph-factory"></i> Content Pipeline</h2>
+                        <p class="subtitle">End-to-end management of ideas, scripts, and assets.</p>
+                    </div>
+                    <button class="action-btn primary-glow"><i class="ph ph-plus"></i> New Idea</button>
+                </div>
+                <div class="pipeline-stages">
+                    <div class="stage" data-stage="ideas">
+                        <h3>IDEAS</h3>
+                        <div class="stage-items"></div>
+                    </div>
+                    <div class="stage" data-stage="scripts">
+                        <h3>SCRIPTS</h3>
+                        <div class="stage-items"></div>
+                    </div>
+                    <div class="stage" data-stage="media">
+                        <h3>MEDIA</h3>
+                        <div class="stage-items"></div>
+                    </div>
+                    <div class="stage" data-stage="published">
+                        <h3>PUBLISHED</h3>
+                        <div class="stage-items"></div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- CALENDAR SECTION -->
+            <div id="view-calendar" class="view-section">
+                <div class="panel-header" style="border: none;">
+                    <div>
+                        <h2 style="font-size: 1.8rem; display: flex; align-items: center; gap: 8px;"><i
+                                class="ph ph-calendar-blank neon-icon-primary"></i> Operation Calendar</h2>
+                        <p style="color: var(--text-muted); margin-top: 8px;">Scheduled tasks, cron jobs, and mission
+                            milestones.</p>
+                    </div>
+                </div>
+                <div class="calendar-grid-container glass-panel cyber-border">
+                    <div class="calendar-header">
+                        <span class="month">MARCH 2026</span>
+                    </div>
+                    <div class="calendar-days" id="calendar-days">
+                        <!-- Days and tasks will be injected -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMORY SCREEN SECTION -->
+            <div id="view-memory" class="view-section">
+                <div class="panel-header" style="border: none;">
+                    <div>
+                        <h2 style="font-size: 1.8rem; display: flex; align-items: center; gap: 8px;"><i
+                                class="ph ph-brain neon-icon-primary"></i> Memory Screen</h2>
+                        <p style="color: var(--text-muted); margin-top: 8px;">Historical session records indexed as
+                            documents.</p>
+                    </div>
+                    <div class="search-bar glass-panel" style="width: 300px;">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="memory-search" placeholder="Search memories...">
+                    </div>
+                </div>
+                <div class="memory-grid" id="memory-grid">
+                    <!-- Memory cards -->
+                </div>
+            </div>
+
+            <!-- JOB QUEUE (BOARD) SECTION -->
+            <div id="view-jobs" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-kanban neon-icon-primary"></i> Job Queue (Kanban)</h2>
+                    <p style="color: var(--text-muted); margin-top: 1rem;">Drag and drop Kanban board functionality
+                        coming soon.</p>
+                </div>
+            </div>
+
+            <!-- PROJECTS SECTION -->
+            <div id="view-projects" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;"><i
+                            class="ph ph-folder-notch-open neon-icon-primary"></i> Projects</h2>
+
+                    <div
+                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                        <div class="glass-panel"
+                            style="padding: 1.5rem; border: 1px solid var(--panel-border); background: rgba(0,243,255,0.02); cursor: pointer;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+                                <i class="ph ph-folder" style="font-size: 2rem; color: var(--neon-cyan);"></i>
+                                <div>
+                                    <h3 style="font-size: 1rem;">Alpha-Nexus Core</h3>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 2h ago</span>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Main neural engine logic and memory
+                                mapping context.</p>
+                        </div>
+                        <div class="glass-panel"
+                            style="padding: 1.5rem; border: 1px solid var(--panel-border); background: rgba(255,0,255,0.02); cursor: pointer;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;">
+                                <i class="ph ph-folder" style="font-size: 2rem; color: var(--neon-pink);"></i>
+                                <div>
+                                    <h3 style="font-size: 1rem;">Lidar-Sync-Module</h3>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Updated 1d ago</span>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Sensor fusion and spatial
+                                point-cloud processing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AGENTS / TEAM SECTION -->
+            <div id="view-agents" class="view-section">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="neon-title"><i class="ph ph-users-gear"></i> Team Structure</h2>
+                        <p class="subtitle">Sub-agents organized by specialized roles and responsibilities.</p>
+                    </div>
+                </div>
+
+                <div class="agents-controls">
+                    <button class="action-btn active">All Departments</button>
+                    <button class="action-btn">Developers</button>
+                    <button class="action-btn">Writers</button>
+                    <button class="action-btn">Designers</button>
+                </div>
+
+                <div class="agent-grid" id="agent-grid">
+                    <!-- Dynamic agents -->
+                </div>
+            </div>
+
+            <!-- WORKSPACES SECTION -->
+            <div id="view-workspaces" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-folder-notch-open neon-icon-primary"></i> Workspaces</h2>
+                    <p style="color: var(--text-muted); margin-top: 1rem;">View and manage isolated memory contexts
+                        here.</p>
+                </div>
+            </div>
+
+            <!-- AGENTS SECTION -->
+            <div id="view-agents" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="font-size: 1.8rem; display: flex; align-items: center; gap: 8px;"><i
+                            class="ph ph-users-gear neon-icon-primary"></i> Team Structure</h2>
+                    <p style="color: var(--text-muted); margin-top: 8px;">Sub-agents organized by specialized roles and
+                        responsibilities.</p>
+
+                    <div style="display: flex; gap: 1rem; margin-top: 2rem; margin-bottom: 2rem;">
+                        <button class="action-btn active">All Departments</button>
+                        <button class="action-btn">Developers</button>
+                        <button class="action-btn">Writers</button>
+                        <button class="action-btn">Designers</button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;"
+                        id="agent-grid">
+                        <!-- Stat card style agents -->
+                        <div class="glass-panel"
+                            style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; position: relative; overflow: hidden;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div class="avatar" style="width: 50px; height: 50px; background: var(--panel-border);">
+                                    <i class="ph ph-headset"></i>
+                                </div>
+                                <span class="badge-status status-working">IDLE</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 1.1rem;">Linguist-Beta</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">Specialized in translation and
+                                    i18n logic.</p>
+                            </div>
+                            <div
+                                style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--panel-border); padding-top: 0.8rem;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                    <span>VRAM:</span> <span style="color: var(--neon-cyan);">4.2 GB</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                    <span>Model:</span> <span style="color: var(--text-muted);">Qwen 2.5 7B</span>
+                                </div>
+                            </div>
+                            <button class="action-btn"
+                                style="padding: 8px; justify-content: center; font-size: 0.8rem;">Invoke</button>
+                        </div>
+
+                        <div class="glass-panel"
+                            style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; position: relative;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                <div class="avatar" style="width: 50px; height: 50px; background: rgba(0,243,255,0.1);">
+                                    <i class="ph ph-code" style="color: var(--neon-cyan);"></i>
+                                </div>
+                                <span class="badge-status status-done"
+                                    style="background: var(--neon-green); color: #000;">ACTIVE</span>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 1.1rem;">Coder-Savant</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-muted);">Autonomous coding and
+                                    refactoring unit.</p>
+                            </div>
+                            <div
+                                style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--panel-border); padding-top: 0.8rem;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                    <span>VRAM:</span> <span style="color: var(--neon-cyan);">18.5 GB</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                                    <span>Model:</span> <span style="color: var(--text-muted);">Qwen 3.5 27B</span>
+                                </div>
+                            </div>
+                            <button class="action-btn"
+                                style="padding: 8px; justify-content: center; font-size: 0.8rem;">Invoke</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACKLOG SECTION -->
+            <div id="view-backlog" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-stack neon-icon-primary"></i>
+                        Backlog</h2>
+                    <p style="color: var(--text-muted); margin-top: 1rem;">Parked items waiting to enter the immediate
+                        execution
+                        pipeline.</p>
+                </div>
+            </div>
+
+            <!-- ACTIVITY SECTION -->
+            <div id="view-activity" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;"><i
+                            class="ph ph-activity neon-icon-primary"></i>
+                        Full Activity Log</h2>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-family: var(--font-mono); font-size: 0.9rem;"
+                        id="full-activity-log">
+                        <!-- Activity rows -->
+                        <div
+                            style="display: flex; gap: 1.5rem; padding: 10px; border-bottom: 1px solid var(--panel-border);">
+                            <span style="color: var(--text-muted); min-width: 80px;">09:05:12</span>
+                            <span style="color: var(--neon-cyan); min-width: 100px;">[GATEWAY]</span>
+                            <span>System handshake completed successfully with remote node #AF42.</span>
+                        </div>
+                        <div
+                            style="display: flex; gap: 1.5rem; padding: 10px; border-bottom: 1px solid var(--panel-border);">
+                            <span style="color: var(--text-muted); min-width: 80px;">09:04:45</span>
+                            <span style="color: var(--neon-pink); min-width: 100px;">[SECURITY]</span>
+                            <span style="color: var(--neon-pink);">Unauthorized API call attempt blocked from range
+                                104.28.x.x.</span>
+                        </div>
+                        <div
+                            style="display: flex; gap: 1.5rem; padding: 10px; border-bottom: 1px solid var(--panel-border);">
+                            <span style="color: var(--text-muted); min-width: 80px;">08:59:20</span>
+                            <span style="color: var(--neon-yellow); min-width: 100px;">[KNOWLEDGE]</span>
+                            <span>Vector database re-indexing finished. 3.2M points processed.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PLUGINS SECTION -->
+            <div id="view-plugins" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-plugs-connected neon-icon-primary"></i> Plugins & API</h2>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+                        <div class="glass-panel" style="padding: 1.5rem; background: rgba(255,255,255,0.02);">
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;"><i class="ph ph-telegram-logo"
+                                    style="color:#0088cc;"></i> Telegram Hook</h3>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between;"><span>Status:</span> <span
+                                        class="text-green">Active</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span>Webhook:</span> <span
+                                        style="font-family: var(--font-mono);">/api/tg/webhook</span></div>
+                                <button class="action-btn"
+                                    style="margin-top: 10px; justify-content: center;">Configure</button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel" style="padding: 1.5rem; background: rgba(255,255,255,0.02);">
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;"><i class="ph ph-discord-logo"
+                                    style="color:#5865F2;"></i> Discord Bridge</h3>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="display: flex; justify-content: space-between;"><span>Status:</span> <span
+                                        class="text-green">Active</span></div>
+                                <div style="display: flex; justify-content: space-between;"><span>Channels:</span> <span
+                                        style="font-family: var(--font-mono);">#general, #bots</span></div>
+                                <button class="action-btn"
+                                    style="margin-top: 10px; justify-content: center;">Configure</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIG SECTION -->
+            <div id="view-config" class="view-section">
+                <div class="glass-panel cyber-border"
+                    style="flex: 1; padding: 2rem; display: flex; flex-direction: column;">
+                    <h2 style="display: flex; align-items: center; gap: 10px;"><i
+                            class="ph ph-faders neon-icon-primary"></i>
+                        Engine Config</h2>
+
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--panel-border); margin-bottom: 1rem;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; color: var(--text-main);">Current Model</h3>
+                                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Large Language
+                                    Model used for inference</p>
+                            </div>
+                            <span class="value accent"
+                                style="font-size: 1.2rem; font-weight: bold; font-family: var(--font-mono);">Qwen3.5:27b</span>
+                        </div>
+
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--panel-border); margin-bottom: 1rem;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; color: var(--text-main);">Context Strategy</h3>
+                                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Dynamic
+                                    sliding window enabled</p>
+                            </div>
+                            <span style="font-size: 1.1rem; font-family: var(--font-mono);">16,384</span>
+                        </div>
+
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; color: var(--text-main);">Temperature Control</h3>
+                                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Default
+                                    sampling temperature</p>
+                            </div>
+                            <span style="font-size: 1.1rem; font-family: var(--font-mono);">0.7</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC MONITORING SECTION -->
+            <div id="view-dynamic" class="view-section">
+                <div class="panel-header" style="padding-bottom: 0.5rem; border: none;">
+                    <div>
+                        <h2 style="font-size: 1.8rem; display: flex; align-items: center; gap: 8px;"><i
+                                class="ph ph-lightning-bolt neon-icon-primary"></i> Dynamic Insights</h2>
+                        <p style="color: var(--text-muted); margin-top: 8px;">Real-time intelligence via parallel
+                            sub-agent
+                            spawning</p>
+                    </div>
+                </div>
+
+                <div class="dynamic-metrics-grid">
+                    <!-- GitHub Card -->
+                    <div class="dynamic-card glass-panel cyber-border-top">
+                        <div class="card-header">
+                            <i class="ph ph-github-logo"></i>
+                            <h3>GitHub Registry</h3>
+                        </div>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="label">Stars:</span>
+                                <span class="value" id="github-stars">1,420</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Open Issues:</span>
+                                <span class="value" id="github-issues">24</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Commits (24h):</span>
+                                <span class="value" id="github-commits">12</span>
+                            </div>
+                        </div>
+                        <div class="agent-status">
+                            <span class="status-pulse"></span> Agent gh-scout: IDLE
+                        </div>
+                    </div>
+
+                    <!-- Twitter Card -->
+                    <div class="dynamic-card glass-panel cyber-border-top" style="border-top-color: #1DA1F2;">
+                        <div class="card-header">
+                            <i class="ph ph-twitter-logo" style="color: #1DA1F2;"></i>
+                            <h3>Social Sentiment</h3>
+                        </div>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="label">Mentions:</span>
+                                <span class="value" id="twitter-mentions">82</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Sentiment:</span>
+                                <span class="value text-green" id="twitter-sentiment">Positive</span>
+                            </div>
+                        </div>
+                        <div class="agent-status">
+                            <span class="status-activity"></span> Agent bird-watcher: FETCHING
+                        </div>
+                    </div>
+
+                    <!-- Markets Card -->
+                    <div class="dynamic-card glass-panel cyber-border-top"
+                        style="border-top: 2px solid var(--neon-pink);">
+                        <div class="card-header">
+                            <i class="ph ph-chart-bar" style="color: var(--neon-pink);"></i>
+                            <h3>PolyMarkets</h3>
+                        </div>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="label">Volume:</span>
+                                <span class="value" id="market-volume">$14.2M</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Trending:</span>
+                                <span class="value" id="market-trend">Tech Merger</span>
+                            </div>
+                        </div>
+                        <div class="agent-status">
+                            <span class="status-pulse"></span> Agent trade-nexus: IDLE
+                        </div>
+                    </div>
+
+                    <!-- System Health Card -->
+                    <div class="dynamic-card glass-panel cyber-border-top" style="border-top-color: var(--neon-green);">
+                        <div class="card-header">
+                            <i class="ph ph-hard-drives" style="color: var(--neon-green);"></i>
+                            <h3>Node Health</h3>
+                        </div>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="label">CPU:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="cpu-bar" style="width: 42%;"></div>
+                                </div>
+                                <span class="value-mini" id="cpu-val">42%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Memory:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="mem-bar" style="width: 68%;"></div>
+                                </div>
+                                <span class="value-mini" id="mem-val">68%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Disk:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="disk-bar" style="width: 15%;"></div>
+                                </div>
+                                <span class="value-mini" id="disk-val">15%</span>
+                            </div>
+                        </div>
+                        <div class="agent-status">
+                            <span class="status-pulse"></span> Agent sys-monitor: ACTIVE
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-agent Activity Logs -->
+                <div class="glass-panel cyber-border" style="flex: 1; display: flex; flex-direction: column;">
+                    <div class="panel-header">
+                        <h2><i class="ph ph-tree-structure"></i> Sub-agent Orchestration</h2>
+                        <span class="badge" style="background: var(--neon-cyan); color:#000;">4 Agents Online</span>
+                    </div>
+                    <div class="terminal-logs" id="dynamic-logs">
+                        <!-- Dynamic logs here -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+
+</html>
