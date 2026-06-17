@@ -32,7 +32,7 @@ if (-not (Test-Path $workDir)) {
 }
 
 # 3. Copiar Ollama al entorno aislado (para que sea accesible)
-$ollamaSrc = "C:\Users\Tolch\AppData\Local\Programs\Ollama"
+$ollamaSrc = Join-Path $env:LOCALAPPDATA "Programs\Ollama"
 $ollamaDest = Join-Path $workDir "Ollama"
 
 if (Test-Path $ollamaSrc) {

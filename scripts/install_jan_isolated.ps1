@@ -1,5 +1,5 @@
 # Script to install Jan for openclaw_local
-$installer = "C:\Users\Tolch\Downloads\Jan_0.7.8_x64-setup.exe"
+$installer = "$env:USERPROFILE\Downloads\Jan_0.7.8_x64-setup.exe"
 $FullUserName = "$env:COMPUTERNAME\openclaw_local"
 
 Write-Host "[+] Iniciando instalador de Jan para $FullUserName..." -ForegroundColor Cyan

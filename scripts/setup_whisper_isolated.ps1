@@ -1,4 +1,4 @@
-# C:\Users\Tolch\Documents\AI_Code\Install_OpenClaw_User\scripts\setup_whisper_isolated.ps1
+# setup_whisper_isolated.ps1
 param(
     [switch]$InstallDockerGroup = $false
 )

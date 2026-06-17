@@ -7,8 +7,8 @@
 - Incluir logs y health check.
 
 ## Scripts
-- Linux/WSL (crea servidor + forward + prueba local): [test_openclaw_webserver.sh](file:///c:/Users/Tolch/Documents/AI_Code/Install_OpenClaw_User/scripts/test_openclaw_webserver.sh)
-- Windows (verifica conectividad): [test_webserver_windows.ps1](file:///c:/Users/Tolch/Documents/AI_Code/Install_OpenClaw_User/scripts/test_webserver_windows.ps1)
+- Linux/WSL (crea servidor + forward + prueba local): [test_openclaw_webserver.sh](../scripts/test_openclaw_webserver.sh)
+- Windows (verifica conectividad): [test_webserver_windows.ps1](../scripts/test_webserver_windows.ps1)
 
 ## Ejecución
 1) En Windows, correr el setup/launcher normalmente (para asegurar gateway/sandbox):

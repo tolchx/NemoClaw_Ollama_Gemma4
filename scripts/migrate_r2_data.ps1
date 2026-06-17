@@ -1,4 +1,4 @@
-# C:\Users\Tolch\Documents\AI_Code\Install_OpenClaw_User\scripts\migrate_r2_data.ps1
+# migrate_r2_data.ps1
 # Script para migrar datos de OpenClaw R2 a Local (Windows Isolated)
 
 Write-Host "--- Migracion de Datos OpenClaw (R2 -> Local) ---" -ForegroundColor Cyan
